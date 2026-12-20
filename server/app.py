@@ -14,6 +14,7 @@ from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from server.middleware import BodySizeLimitMiddleware, RateLimitMiddleware, SecurityHeadersMiddleware
@@ -52,6 +53,11 @@ app.include_router(audit_view_router)
 # Every PII element carries data-pii / data-face ground-truth labels used by eval/.
 app.mount("/demo", StaticFiles(directory=Path(__file__).parent / "demo", html=True), name="demo")
 app.mount("/eval/results", StaticFiles(directory=Path(__file__).resolve().parents[1] / "eval" / "results"), name="eval_results")
+
+
+@app.get("/")
+def root() -> RedirectResponse:
+    return RedirectResponse(url="/demo/")
 
 
 @app.get("/health")
